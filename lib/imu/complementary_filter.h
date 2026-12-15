@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 
 class ComplementaryFilter {
     public:
@@ -15,3 +16,11 @@ class ComplementaryFilter {
         const float alpha;
         float angle = 0.0f;
 };
+
+    constexpr float Pi = 3.14159265358979323846;
+    constexpr float radToDeg = 180.0f / Pi;
+
+inline float accelToAngleDeg(float ax, float az) {
+    float angleRad = std::atan2(ax, az);
+    return angleRad * radToDeg;
+}
