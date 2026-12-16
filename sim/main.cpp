@@ -2,15 +2,18 @@
 #include <iostream>
 #include <cstdlib>
 #include "complementary_filter.h"
+#include "../lib/control/proportional_controller.h"
 
 
 constexpr float dt = 0.01f;
 
 int main() {
 
-    ComplementaryFilter filter(0.98\f);
+    ComplementaryFilter filter(0.98f);
     float gyroOnly =  0.0f;
 
+    ProportionalController controller(2.0f);
+    std::cout << controller.update(20.0f, 15.0f) <<"\n";
 
     for (int i = 0; i <= 1000; ++i) {
         float t = i * dt;
