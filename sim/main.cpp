@@ -8,7 +8,7 @@ constexpr float dt = 0.01f;
 
 int main() {
 
-    ComplementaryFilter filter(0.98f);
+    ComplementaryFilter filter(0.98\f);
     float gyroOnly =  0.0f;
 
 
