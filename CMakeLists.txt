@@ -9,3 +9,7 @@ target_include_directories(sim PRIVATE lib/imu lib/control)
 
 add_executable(test sim/test.cpp)
 target_include_directories(test PRIVATE lib/imu lib/control)
+
+add_executable(pratice sim/pratice.cpp
+        sim/pratice.cpp)
+target_include_directories(pratice PRIVATE lib/imu lib/control)
