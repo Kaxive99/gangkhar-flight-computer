@@ -12,5 +12,6 @@ target_include_directories(test PRIVATE lib/imu lib/control)
 
 add_executable(pratice sim/pratice.cpp
         sim/pratice.cpp
-        lib/control/pd_controller.h)
+        lib/control/pd_controller.h
+        lib/control/PidController.h)
 target_include_directories(pratice PRIVATE lib/imu lib/control)
