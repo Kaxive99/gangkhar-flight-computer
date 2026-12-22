@@ -6,7 +6,7 @@ constexpr float dt = 0.01f;
 
 int main() {
 
-    PidController Pid(4.0f, 3.0f, 2.0f, 10.0f);
+    PidController Pid(4.0f, 3.0f, 0.0f, 10.0f);
     constexpr float wind = 8.0f;
     float angle = 0.0f;
     float velocity = 0.0f;
@@ -16,9 +16,8 @@ int main() {
         angle += velocity * dt;
         velocity += (control - wind) * dt;
         if (i % 50 == 0) {
-        std::cout << t << " | " << angle << " | "  << velocity << " | " << Pid.integral <<  "\n";
+        std::cout << t << " | " << angle << " | "  << velocity << " | " << Pid.getIntegral()  <<  "\n";
         }
     }
-
     return 0;
 }
