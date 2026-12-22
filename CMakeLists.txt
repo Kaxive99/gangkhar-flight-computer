@@ -17,3 +17,4 @@ target_include_directories(pratice PRIVATE lib/imu lib/control)
 
 add_executable(imu_sim sim/imu_sim.cpp)
 target_include_directories(imu_sim PRIVATE lib/imu)
+add_executable(flight_sim sim/flight_sim.cpp)
