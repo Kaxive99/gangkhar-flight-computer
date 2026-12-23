@@ -2,48 +2,50 @@
 
 enum class FlightPhases {Idle, Climb, Descent, Landed};
 
+
+constexpr float launchSpeedMps = 5.0f;
+constexpr float launchAltitudeM = 2.0f;
+constexpr float apogeeDropM = 3.0f;
+constexpr float landingAltitudeM = 2.5f;
+
 class FlightStateMachine {
     public:
          FlightPhases update(float verticalSpeedMps, float altitudeM) {
-            switch (phase) {
-                case FlightPhases::Idle:
-                    if (verticalSpeedMps > 0) {
-                        phase = FlightPhases::Climb;
-                    }
-                    break;
-                case FlightPhases::Climb:
-                    if (verticalSpeedMps < 0.0f) {
-                        phase = FlightPhases::Descent;
-                    }
-                    break;
-                case FlightPhases::Descent: {
-                    if (altitudeM < 2.5f) {
-                        phase = FlightPhases::Landed;
-                    }
-                    } break;
-                    case FlightPhases::Landed:
-                    break;
-                }
-            return phase;
-        }
-
-        char PhasesInterpreter() {
+             if (altitudeM > maxAltitude) {
+                 maxAltitude = altitudeM;
+             }
              switch (phase) {
                  case FlightPhases::Idle:
-                     std::cout << "Rocket is on idle" << "\n";
-                 break;
+                     if (verticalSpeedMps > launchSpeedMps && altitudeM > launchAltitudeM) {
+                         phase = FlightPhases::Climb;
+                     }
+                     break;
                  case FlightPhases::Climb:
-                     std::cout << "Rocket is Climbing" << "\n";
-                 break;
+                     if (verticalSpeedMps < 0.0f && altitudeM < maxAltitude - apogeeDropM) {
+                         phase = FlightPhases::Descent;
+                     }
+                     break;
                  case FlightPhases::Descent:
-                     std::cout << "Rocket is Descending" << "\n";
-                 break;
+                     if (altitudeM < landingAltitudeM) {
+                         phase = FlightPhases::Landed;
+                     }
+                     break;
                  case FlightPhases::Landed:
-                     std::cout << "Rocket Landed" << "\n";
-                 break;
-
+                     break;
              }
-         }
+             return phase;
+        }
+
+        const char* phaseName() const {
+                 switch (phase) {
+                     case FlightPhases::Idle:    return "Idle";
+                     case FlightPhases::Climb:   return "Climb";
+                     case FlightPhases::Descent: return "Descent";
+                     case FlightPhases::Landed:  return "Landed";
+                 }
+                 return "Unknown";
+             }
     private:
     FlightPhases phase = FlightPhases::Idle;
+    float maxAltitude = 0.0f;
 };
