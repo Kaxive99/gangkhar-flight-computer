@@ -45,6 +45,8 @@ class FlightStateMachine {
                  }
                  return "Unknown";
              }
+
+        float getMaxAltitude() const {return maxAltitude;}
     private:
     FlightPhases phase = FlightPhases::Idle;
     float maxAltitude = 0.0f;

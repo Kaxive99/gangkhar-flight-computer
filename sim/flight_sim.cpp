@@ -1,8 +1,6 @@
 #include <iostream>
-
-#include "flight/flight_state_machine.h"
 #include <cstdlib>
-
+#include "flight/flight_state_machine.h"
 #include "../lib/filters/smoother.h"
 
 constexpr float dtSec = 0.01f;
@@ -39,8 +37,7 @@ int main() {
         }
 
         float r = std::rand() / static_cast<float>(RAND_MAX);
-        float value = minNoiseM + (maxNoiseM - minNoiseM) * r;
-        float noise = -0.5f + 1.0f * r;
+        float noise = minNoiseM + maxNoiseM * r;
         velocity += acceleration * dtSec;
         altitude += velocity * dtSec;
         float measuredAltitude = altitude + noise;
@@ -49,35 +46,29 @@ int main() {
         if (i == 0) {
             measuredSpeed = 0.0f;
         }
-
         prevMeasuredAltitude = measuredAltitude;
         if (altitude > 0) {
             hasLaunched = true;
         }
-
-
         if (velocity < 0.0f && !parachuteOpen) {
             parachuteOpen = true;
         }
-
         if (parachuteOpen) {
             velocity = parachuteSpeedMps2;
         }
 
         float smoothedSpeed = speedSmoother.update(measuredSpeed);
+        FlightPhases phase = FlightP.update(smoothedSpeed, measuredAltitude);
 
-            FlightPhases phase = FlightP.update(smoothedSpeed, measuredAltitude);
-
-            if (phase != previousPhase) {
-                std::cout << t << " | " <<  FlightP.phaseName() << "\n";
-                previousPhase = phase;
-            }
+        if (phase != previousPhase) {
+            std::cout << t << " | " <<  FlightP.phaseName() << "\n";
+            previousPhase = phase;
+        }
         if (i % 100 == 0) {
             std::cout << t << " | " << measuredAltitude << " | " << smoothedSpeed << "\n";
-            // std::cout << FlightP.phaseName() << "\n";
         }
         if (hasLaunched && altitude <= 0.0f) {
-            // std::cout << "Has landed at: " << t <<  "s\n";
+            std::cout << "Apogee: " << FlightP.getMaxAltitude() << " m\n";
             break;
         }
 
