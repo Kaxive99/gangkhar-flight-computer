@@ -7,7 +7,7 @@ constexpr float dtSec = 0.01f;
 constexpr float motorBurnTimeSec = 2.0f;
 constexpr float motorAccelMps2 = 30.2f;
 constexpr float gravityMps2 = 9.81f;
-constexpr float parachuteSpeedMps2 = -5.0f;
+constexpr float parachuteSpeedMps = 4.5f; //Dla czaszy 60 cm
 constexpr float maxFlightTimeSec = 70.0f;
 
 constexpr int maxSteps = static_cast<int>(maxFlightTimeSec / dtSec);
@@ -21,6 +21,7 @@ int main() {
     float velocity = 0.0f;
     float minNoiseM = -0.5;
     float maxNoiseM = 0.5f;
+    float parachuteDelaySec = 3.0f;
     float prevMeasuredAltitude = 0.0f;
     bool parachuteOpen = false;
     bool hasLaunched = false;
@@ -34,6 +35,10 @@ int main() {
             acceleration = motorAccelMps2;
         } else {
             acceleration -= gravityMps2;
+        }
+        if (parachuteOpen) {
+            float ratio = velocity / parachuteSpeedMps;
+            acceleration = -gravityMps2 - gravityMps2 * ratio * std::abs(ratio);
         }
 
         float r = std::rand() / static_cast<float>(RAND_MAX);
@@ -50,11 +55,8 @@ int main() {
         if (altitude > 0) {
             hasLaunched = true;
         }
-        if (velocity < 0.0f && !parachuteOpen) {
+        if (t >= 5.0f && !parachuteOpen) {
             parachuteOpen = true;
-        }
-        if (parachuteOpen) {
-            velocity = parachuteSpeedMps2;
         }
 
         float smoothedSpeed = speedSmoother.update(measuredSpeed);

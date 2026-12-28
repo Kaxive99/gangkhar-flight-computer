@@ -21,3 +21,5 @@ add_executable(flight_sim sim/flight_sim.cpp
         lib/control/flight/flight_state_machine.h
         lib/filters/smoother.h)
 target_include_directories(flight_sim PRIVATE lib/control)
+
+add_executable(tripComputerPratice sim/tripComputerPratice.cpp)
