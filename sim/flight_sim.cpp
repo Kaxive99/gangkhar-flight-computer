@@ -5,13 +5,15 @@
 #include <cmath>
 
 constexpr float dtSec = 0.01f;
-constexpr float motorBurnTimeSec = 2.0f;
-constexpr float motorAccelMps2 = 30.2f;
+constexpr float motorBurnTimeSec = 1.7f;
 constexpr float gravityMps2 = 9.81f;
-constexpr float parachuteSpeedMps = 4.5f; //Dla czaszy 60 cm
+constexpr float parachuteSpeedMps = 4.5f; // Descent speed with 60cm canopy
 constexpr float maxFlightTimeSec = 70.0f;
 constexpr float parachuteDelaySec = 3.0f;
-constexpr float bodySpeedMps = 55.0f; //Prędkość graniczna bez spadochronu
+constexpr float bodySpeedMps = 55.0f; // Terminal speed without parachute
+constexpr float engineThrustNm = 9.9f;
+constexpr float rocketWeightKg = 0.28f;
+constexpr float motorAccelMps2 = engineThrustNm / rocketWeightKg -gravityMps2;
 
 constexpr int maxSteps = static_cast<int>(maxFlightTimeSec / dtSec);
 
