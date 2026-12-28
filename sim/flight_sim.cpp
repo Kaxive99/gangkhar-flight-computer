@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include "flight/flight_state_machine.h"
 #include "../lib/filters/smoother.h"
+#include <cmath>
 
 constexpr float dtSec = 0.01f;
 constexpr float motorBurnTimeSec = 2.0f;
@@ -9,6 +10,7 @@ constexpr float motorAccelMps2 = 30.2f;
 constexpr float gravityMps2 = 9.81f;
 constexpr float parachuteSpeedMps = 4.5f; //Dla czaszy 60 cm
 constexpr float maxFlightTimeSec = 70.0f;
+constexpr float parachuteDelaySec = 3.0f;
 
 constexpr int maxSteps = static_cast<int>(maxFlightTimeSec / dtSec);
 
@@ -21,7 +23,6 @@ int main() {
     float velocity = 0.0f;
     float minNoiseM = -0.5;
     float maxNoiseM = 0.5f;
-    float parachuteDelaySec = 3.0f;
     float prevMeasuredAltitude = 0.0f;
     bool parachuteOpen = false;
     bool hasLaunched = false;
