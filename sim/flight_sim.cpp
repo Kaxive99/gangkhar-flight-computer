@@ -11,11 +11,18 @@ constexpr float gravityMps2 = 9.81f;
 constexpr float parachuteSpeedMps = 4.5f; //Dla czaszy 60 cm
 constexpr float maxFlightTimeSec = 70.0f;
 constexpr float parachuteDelaySec = 3.0f;
+constexpr float bodySpeedMps = 55.0f; //Prędkość graniczna bez spadochronu
 
 constexpr int maxSteps = static_cast<int>(maxFlightTimeSec / dtSec);
 
 FlightStateMachine FlightP;
 Smoother speedSmoother(0.9f);
+
+
+inline float dragAccel(float velocityMps, float terminalSpeedMps) {
+    float ratio = velocityMps / terminalSpeedMps;
+    return -gravityMps2 * ratio * std::abs(ratio);
+}
 
 int main() {
 
@@ -38,10 +45,11 @@ int main() {
         } else {
             acceleration -= gravityMps2;
         }
+        float terminalSpeed = bodySpeedMps;
         if (parachuteOpen) {
-            float ratio = velocity / parachuteSpeedMps;
-            acceleration = -gravityMps2 - gravityMps2 * ratio * std::abs(ratio);
+            terminalSpeed = parachuteSpeedMps;
         }
+        acceleration += dragAccel(velocity, terminalSpeed);
 
         float r = std::rand() / static_cast<float>(RAND_MAX);
         float noise = minNoiseM + maxNoiseM * r;
