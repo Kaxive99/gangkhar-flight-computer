@@ -11,9 +11,9 @@ constexpr float parachuteSpeedMps = 4.5f; // Descent speed with 60cm canopy
 constexpr float maxFlightTimeSec = 70.0f;
 constexpr float parachuteDelaySec = 3.0f;
 constexpr float bodySpeedMps = 55.0f; // Terminal speed without parachute
-constexpr float engineThrustNm = 9.9f;
+constexpr float engineThrustN = 9.9f;
 constexpr float rocketWeightKg = 0.28f;
-constexpr float motorAccelMps2 = engineThrustNm / rocketWeightKg -gravityMps2;
+constexpr float motorAccelMps2 = engineThrustN / rocketWeightKg -gravityMps2;
 
 constexpr int maxSteps = static_cast<int>(maxFlightTimeSec / dtSec);
 
@@ -54,7 +54,7 @@ int main() {
         acceleration += dragAccel(velocity, terminalSpeed);
 
         float r = std::rand() / static_cast<float>(RAND_MAX);
-        float noise = minNoiseM + (minNoiseM - maxNoiseM) * r;
+        float noise = minNoiseM + (maxNoiseM - minNoiseM) * r;
         velocity += acceleration * dtSec;
         altitude += velocity * dtSec;
         float measuredAltitude = altitude + noise;
