@@ -54,7 +54,7 @@ int main() {
         acceleration += dragAccel(velocity, terminalSpeed);
 
         float r = std::rand() / static_cast<float>(RAND_MAX);
-        float noise = minNoiseM + maxNoiseM * r;
+        float noise = minNoiseM + (minNoiseM - maxNoiseM) * r;
         velocity += acceleration * dtSec;
         altitude += velocity * dtSec;
         float measuredAltitude = altitude + noise;
