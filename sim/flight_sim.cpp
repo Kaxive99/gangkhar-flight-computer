@@ -19,6 +19,7 @@ Smoother speedSmoother(0.9f);
 
 int main() {
 
+    float parachuteEjectSec = motorBurnTimeSec + parachuteDelaySec;
     float altitude = 0.0f;
     float velocity = 0.0f;
     float minNoiseM = -0.5;
@@ -56,7 +57,7 @@ int main() {
         if (altitude > 0) {
             hasLaunched = true;
         }
-        if (t >= 5.0f && !parachuteOpen) {
+        if (t >= parachuteEjectSec && !parachuteOpen) {
             parachuteOpen = true;
         }
 
