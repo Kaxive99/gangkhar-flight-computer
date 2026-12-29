@@ -17,5 +17,6 @@ add_executable(flight_sim sim/flight_sim.cpp)
 target_include_directories(flight_sim PRIVATE lib/control)
 
 # Barometer simulation
-add_executable(barometer_sim sim/barometer_sim.cpp)
+add_executable(barometer_sim sim/barometer_sim.cpp
+        lib/barometer/barometer.h)
 target_include_directories(barometer_sim PRIVATE lib/barometer)
