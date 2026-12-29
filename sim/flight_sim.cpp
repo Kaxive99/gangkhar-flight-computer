@@ -1,4 +1,5 @@
 #include <iostream>
+#include <fstream>
 #include <cstdlib>
 #include "flight/flight_state_machine.h"
 #include "../lib/filters/smoother.h"
@@ -39,9 +40,15 @@ int main() {
 
     FlightPhases previousPhase = FlightPhases::Idle;
 
+
+    std::ofstream file("flight.csv");
+    file << "time,altitude\n";
+
     for (int i = 0; i < maxSteps; ++i) {
         float t = i * dtSec;
         float acceleration = 0.0f;
+
+
         if (t < motorBurnTimeSec) {
             acceleration = motorAccelMps2;
         } else {
@@ -59,6 +66,8 @@ int main() {
         altitude += velocity * dtSec;
         float measuredAltitude = altitude + noise;
         float measuredSpeed = (measuredAltitude - prevMeasuredAltitude) / dtSec;
+
+        file << t << "," << altitude <<"\n";
 
         if (i == 0) {
             measuredSpeed = 0.0f;

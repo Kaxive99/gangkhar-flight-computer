@@ -15,3 +15,8 @@ Modular ESP32 flight computer written in C++. Logic is developed and tested in a
 
 ## Build
 Open the folder in CLion (CMake project) and run a target, for example `imu_sim` or `pid_sim`.
+
+## Flight simulation
+Simulated flight with a D12-3 motor, air drag and parachute.
+
+[Altitude chart](docs/gangkhar_flight_chart.png)
