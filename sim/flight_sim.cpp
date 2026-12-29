@@ -73,7 +73,7 @@ int main() {
 
         // 2. Measurement
         float r = std::rand() / static_cast<float>(RAND_MAX);
-        float noise = minNoiseM + (maxNoisePa - minNoiseM) * r;
+        float noise = minNoisePa + (maxNoisePa - minNoisePa) * r;
         float baroPa = barometer.altitudeToPressurePa(altitudeM,groundPressurePa);
         baroPa += noise;
         float measuredAltitude = barometer.pressureToAltitudeM(baroPa, groundPressurePa);
