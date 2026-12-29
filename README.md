@@ -19,4 +19,4 @@ Open the folder in CLion (CMake project) and run a target, for example `imu_sim`
 ## Flight simulation
 Simulated flight with a D12-3 motor, air drag and parachute.
 
-[Altitude chart]!(docs/gangkhar_flight_chart.png)
+![Altitude chart](docs/gangkhar_flight_chart.png)

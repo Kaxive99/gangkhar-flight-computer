@@ -7,9 +7,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_executable(sim sim/main.cpp)
 target_include_directories(sim PRIVATE lib/imu lib/control)
 
-add_executable(test sim/test.cpp)
-target_include_directories(test PRIVATE lib/imu lib/control)
-
 add_executable(pratice sim/pratice.cpp
         sim/pratice.cpp
         lib/control/PidController.h)
