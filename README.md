@@ -6,7 +6,7 @@ Modular ESP32 flight computer written in C++. Logic is developed and tested in a
 - [x] IMU: complementary filter (PC simulation)
 - [x] PID controller with P, I and D terms (PC simulation)
 - [x] Anti-windup
-- [ ] Barometer and altitude
+- [x] Barometer and altitude
 - [ ] ESP32 hardware integration
 
 ## Structure

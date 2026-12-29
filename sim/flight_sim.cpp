@@ -27,8 +27,8 @@ constexpr float parachuteDelaySec = 3.0f;
 constexpr float parachuteEjectSec = motorBurnTimeSec + parachuteDelaySec;
 
 // Barometer noise
-constexpr float minNoiseM = -6.0f;
-constexpr float maxNoiseM = 6.0f;
+constexpr float minNoisePa = -6.0f;
+constexpr float maxNoisePa = 6.0f;
 constexpr float groundPressurePa = 101325.0f;
 
 int main() {
@@ -38,7 +38,7 @@ int main() {
     Barometer barometer;
 
     // Values remembered between steps
-    float altitude = 0.0f;
+    float altitudeM = 0.0f;
     float velocity = 0.0f;
     float prevMeasuredAltitude = 0.0f;
     bool parachuteOpen = false;
@@ -62,9 +62,9 @@ int main() {
         }
         acceleration += drag_accel.dragAccel(velocity, terminalSpeed, gravityMps2);
         velocity += acceleration * dtSec;
-        altitude += velocity * dtSec;
+        altitudeM += velocity * dtSec;
 
-        if (altitude > 0.0f) {
+        if (altitudeM > 0.0f) {
             hasLaunched = true;
         }
         if (t >= parachuteEjectSec) {
@@ -73,8 +73,8 @@ int main() {
 
         // 2. Measurement
         float r = std::rand() / static_cast<float>(RAND_MAX);
-        float noise = minNoiseM + (maxNoiseM - minNoiseM) * r;
-        float baroPa = barometer.altitudeToPressurePa(altitude,groundPressurePa);
+        float noise = minNoiseM + (maxNoisePa - minNoiseM) * r;
+        float baroPa = barometer.altitudeToPressurePa(altitudeM,groundPressurePa);
         baroPa += noise;
         float measuredAltitude = barometer.pressureToAltitudeM(baroPa, groundPressurePa);
         float measuredSpeed = (measuredAltitude - prevMeasuredAltitude) / dtSec;
@@ -88,7 +88,7 @@ int main() {
         FlightPhases phase = FlightP.update(smoothedSpeed, measuredAltitude);
 
         // 4. Output
-        file << t << "," << altitude << "\n";
+        file << t << "," << altitudeM << "\n";
         if (phase != previousPhase) {
             std::cout << t << " | " << FlightP.phaseName() << "\n";
             previousPhase = phase;
@@ -96,7 +96,7 @@ int main() {
         if (i % 100 == 0) {
             std::cout << t << " | " << measuredAltitude << " | " << smoothedSpeed << "\n";
         }
-        if (hasLaunched && altitude <= 0.0f) {
+        if (hasLaunched && altitudeM <= 0.0f) {
             std::cout << "Apogee: " << FlightP.getMaxAltitude() << " m\n";
             break;
         }
