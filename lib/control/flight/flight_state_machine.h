@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 
 enum class FlightPhases {Idle, Climb, Descent, Landed};
 
@@ -6,11 +7,13 @@ enum class FlightPhases {Idle, Climb, Descent, Landed};
 constexpr float launchSpeedMps = 5.0f;
 constexpr float launchAltitudeM = 2.0f;
 constexpr float apogeeDropM = 3.0f;
-constexpr float landingAltitudeM = 2.5f;
+constexpr float landedMaxSpeedMps = 1.5f;
+constexpr float landedTimeInSec = 3.0f;
+
 
 class FlightStateMachine {
     public:
-         FlightPhases update(float verticalSpeedMps, float altitudeM) {
+         FlightPhases update(float verticalSpeedMps, float altitudeM, float dtSec) {
              if (altitudeM > maxAltitude) {
                  maxAltitude = altitudeM;
              }
@@ -26,8 +29,13 @@ class FlightStateMachine {
                      }
                      break;
                  case FlightPhases::Descent:
-                     if (altitudeM < landingAltitudeM) {
+                     if (std::abs(verticalSpeedMps) < landedMaxSpeedMps) {
+                         stillTimeSec += dtSec;
+                         if (landedTimeInSec < stillTimeSec) {
                          phase = FlightPhases::Landed;
+                         }
+                     } else {
+                         stillTimeSec = 0;
                      }
                      break;
                  case FlightPhases::Landed:
@@ -47,7 +55,9 @@ class FlightStateMachine {
              }
 
         float getMaxAltitude() const {return maxAltitude;}
+
     private:
-    FlightPhases phase = FlightPhases::Idle;
-    float maxAltitude = 0.0f;
+        FlightPhases phase = FlightPhases::Idle;
+        float maxAltitude = 0.0f;
+        float stillTimeSec = 0.0f;
 };

@@ -11,6 +11,7 @@ constexpr float dtSec = 0.01f;
 constexpr float maxFlightTimeSec = 70.0f;
 constexpr int maxSteps = static_cast<int>(maxFlightTimeSec / dtSec);
 constexpr float groundPressurePa = 101325.0f;
+constexpr float landingGroundM = 5.0f;
 
 // Rocket
 constexpr float gravityMps2 = 9.81f;
@@ -64,6 +65,12 @@ int main() {
         velocity += acceleration * dtSec;
         altitudeM += velocity * dtSec;
 
+        if (velocity < 0 && altitudeM < landingGroundM) {
+        altitudeM = landingGroundM;
+        velocity = 0;
+        }
+
+
         if (altitudeM > 0.0f) {
             hasLaunched = true;
         }
@@ -85,7 +92,7 @@ int main() {
 
         // 3. Flight phase
         float smoothedSpeed = speedSmoother.update(measuredSpeed);
-        FlightPhases phase = FlightP.update(smoothedSpeed, measuredAltitude);
+        FlightPhases phase = FlightP.update(smoothedSpeed, measuredAltitude, dtSec);
 
         // 4. Output
         file << t << "," << altitudeM << "\n";
@@ -96,10 +103,7 @@ int main() {
         if (i % 100 == 0) {
             std::cout << t << " | " << measuredAltitude << " | " << smoothedSpeed << "\n";
         }
-        if (hasLaunched && altitudeM <= 0.0f) {
-            std::cout << "Apogee: " << FlightP.getMaxAltitude() << " m\n";
-            break;
-        }
     }
+    std::cout << "Apogee: " << FlightP.getMaxAltitude() << " m\n";
     return 0;
 }
