@@ -4,6 +4,7 @@
 #include "flight/flight_state_machine.h"
 #include "../lib/filters/smoother.h"
 #include "flight_physics.h"
+#include "../lib/barometer/barometer.h"
 
 // Simulation
 constexpr float dtSec = 0.01f;
@@ -26,13 +27,15 @@ constexpr float parachuteDelaySec = 3.0f;
 constexpr float parachuteEjectSec = motorBurnTimeSec + parachuteDelaySec;
 
 // Barometer noise
-constexpr float minNoiseM = -0.5f;
-constexpr float maxNoiseM = 0.5f;
+constexpr float minNoiseM = -6.0f;
+constexpr float maxNoiseM = 6.0f;
+constexpr float groundPressurePa = 101325.0f;
 
 int main() {
     FlightStateMachine FlightP;
     Smoother speedSmoother(0.9f);
     DragAccel drag_accel;
+    Barometer barometer;
 
     // Values remembered between steps
     float altitude = 0.0f;
@@ -71,7 +74,9 @@ int main() {
         // 2. Measurement
         float r = std::rand() / static_cast<float>(RAND_MAX);
         float noise = minNoiseM + (maxNoiseM - minNoiseM) * r;
-        float measuredAltitude = altitude + noise;
+        float baroPa = barometer.altitudeToPressurePa(altitude,groundPressurePa);
+        baroPa += noise;
+        float measuredAltitude = barometer.pressureToAltitudeM(baroPa, groundPressurePa);
         float measuredSpeed = (measuredAltitude - prevMeasuredAltitude) / dtSec;
         if (i == 0) {
             measuredSpeed = 0.0f;
