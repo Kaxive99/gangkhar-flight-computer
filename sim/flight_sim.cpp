@@ -10,6 +10,7 @@
 constexpr float dtSec = 0.01f;
 constexpr float maxFlightTimeSec = 70.0f;
 constexpr int maxSteps = static_cast<int>(maxFlightTimeSec / dtSec);
+constexpr float groundPressurePa = 101325.0f;
 
 // Rocket
 constexpr float gravityMps2 = 9.81f;
@@ -32,9 +33,9 @@ constexpr float maxNoisePa = 6.0f;
 
 int main() {
     FlightStateMachine FlightP;
-    Smoother speedSmoother(0.9f);
+    Smoother speedSmoother(0.98f);
     DragAccel drag_accel;
-    Barometer barometer(101325.0f);
+    Barometer barometer(groundPressurePa);
 
     // Values remembered between steps
     float altitudeM = 0.0f;
