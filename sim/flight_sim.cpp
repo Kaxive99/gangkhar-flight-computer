@@ -51,7 +51,7 @@ int main() {
     FlightPhases previousPhase = FlightPhases::Idle;
 
     std::ofstream file("flight.csv");
-    file << "time,altitude\n";
+    file << "time,altitude,measured_altitude,speed\n";
 
     float pressureSumPa = 0.0f;
 
@@ -118,7 +118,7 @@ int main() {
         prevSmoothedSpeed = smoothedSpeed;
 
         // 4. Output
-        file << t << "," << altitudeM << "\n";
+        file << t << "," << altitudeM << "," << measuredAltitude << "," << smoothedSpeed << "\n";
         if (phase != previousPhase) {
             std::cout << t << " | " << FlightP.phaseName() << "\n";
             previousPhase = phase;
