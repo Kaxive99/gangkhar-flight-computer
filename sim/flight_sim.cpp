@@ -10,11 +10,12 @@
 constexpr float dtSec = 0.01f;
 constexpr float maxFlightTimeSec = 70.0f;
 constexpr int maxSteps = static_cast<int>(maxFlightTimeSec / dtSec);
-constexpr float groundPressurePa = 101325.0f;
+constexpr float worldGroundPressurePa = 97500.0f;
 constexpr float landingGroundM = 0.0f;
 constexpr int badReadingStep = 200;
 constexpr float badReadingPa = 90000.0f;
 constexpr float maxAltitudeJumpM = 5.0f;
+constexpr int calibrationSamples = 100;
 
 // Rocket
 constexpr float gravityMps2 = 9.81f;
@@ -39,7 +40,7 @@ int main() {
     FlightStateMachine FlightP;
     Smoother speedSmoother(0.98f);
     DragAccel drag_accel;
-    Barometer barometer(groundPressurePa);
+    Barometer worldBarometer(worldGroundPressurePa);
 
     // Values remembered between steps
     float altitudeM = 0.0f;
@@ -51,6 +52,19 @@ int main() {
 
     std::ofstream file("flight.csv");
     file << "time,altitude\n";
+
+    float pressureSumPa = 0.0f;
+
+    for (int j = 0; j < calibrationSamples; ++j) {
+        float r100 = std::rand() / static_cast<float>(RAND_MAX);
+        float noise100 = minNoisePa + (maxNoisePa - minNoisePa) * r100;
+
+        float worldPa = worldBarometer.altitudeToPressurePa(0);
+        worldPa += noise100;
+        pressureSumPa += worldPa;
+    }
+    float measuredGroundPressurePa = pressureSumPa / calibrationSamples;
+    Barometer barometer(measuredGroundPressurePa);
 
     for (int i = 0; i < maxSteps; ++i) {
         float t = i * dtSec;
@@ -80,7 +94,7 @@ int main() {
         // 2. Measurement
         float r = std::rand() / static_cast<float>(RAND_MAX);
         float noise = minNoisePa + (maxNoisePa - minNoisePa) * r;
-        float baroPa = barometer.altitudeToPressurePa(altitudeM);
+        float baroPa = worldBarometer.altitudeToPressurePa(altitudeM);
         baroPa += noise;
         if (i == badReadingStep) {
             baroPa = badReadingPa;
@@ -117,5 +131,6 @@ int main() {
         }
     }
     std::cout << "Apogee: " << FlightP.getMaxAltitude() << " m\n";
+    std::cout << "Avg ground pressure: " << measuredGroundPressurePa << " Pa\n";
     return 0;
 }
