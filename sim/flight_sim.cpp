@@ -12,7 +12,7 @@ constexpr float maxFlightTimeSec = 70.0f;
 constexpr int maxSteps = static_cast<int>(maxFlightTimeSec / dtSec);
 constexpr float groundPressurePa = 101325.0f;
 constexpr float landingGroundM = 0.0f;
-constexpr float badReadingStep = 200.0f;
+constexpr int badReadingStep = 200;
 constexpr float badReadingPa = 90000.0f;
 constexpr float maxAltitudeJumpM = 5.0f;
 
@@ -86,7 +86,7 @@ int main() {
             baroPa = badReadingPa;
         }
         float measuredAltitude = barometer.pressureToAltitudeM(baroPa);
-        if (std::abs(measuredAltitude - prevMeasuredAltitude) > maxAltitudeJumpM || std::abs(measuredAltitude - prevMeasuredAltitude) < -maxAltitudeJumpM) {
+        if (std::abs(measuredAltitude - prevMeasuredAltitude) > maxAltitudeJumpM) {
             float predictedAltitude = prevMeasuredAltitude + prevSmoothedSpeed * dtSec;
             measuredAltitude = predictedAltitude;
             std::cout << t <<" | " << "Predicted: " << predictedAltitude << " | " << prevSmoothedSpeed << "\n";
