@@ -18,7 +18,6 @@ public:
 
 private:
     float groundPressurePa;
-    float worldBarometerPa;
 };
 
 
