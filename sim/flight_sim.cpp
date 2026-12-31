@@ -11,7 +11,7 @@ constexpr float dtSec = 0.01f;
 constexpr float maxFlightTimeSec = 70.0f;
 constexpr int maxSteps = static_cast<int>(maxFlightTimeSec / dtSec);
 constexpr float groundPressurePa = 101325.0f;
-constexpr float landingGroundM = 5.0f;
+constexpr float landingGroundM = 0.0f;
 
 // Rocket
 constexpr float gravityMps2 = 9.81f;
@@ -43,7 +43,6 @@ int main() {
     float velocity = 0.0f;
     float prevMeasuredAltitude = 0.0f;
     bool parachuteOpen = false;
-    bool hasLaunched = false;
     FlightPhases previousPhase = FlightPhases::Idle;
 
     std::ofstream file("flight.csv");
@@ -70,10 +69,6 @@ int main() {
         velocity = 0;
         }
 
-
-        if (altitudeM > 0.0f) {
-            hasLaunched = true;
-        }
         if (t >= parachuteEjectSec) {
             parachuteOpen = true;
         }
