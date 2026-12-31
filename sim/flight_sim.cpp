@@ -12,6 +12,8 @@ constexpr float maxFlightTimeSec = 70.0f;
 constexpr int maxSteps = static_cast<int>(maxFlightTimeSec / dtSec);
 constexpr float groundPressurePa = 101325.0f;
 constexpr float landingGroundM = 0.0f;
+constexpr float badReadingStep = 200.0f;
+constexpr float badReadingPa = 90000.0f;
 
 // Rocket
 constexpr float gravityMps2 = 9.81f;
@@ -39,9 +41,11 @@ int main() {
     Barometer barometer(groundPressurePa);
 
     // Values remembered between steps
+    float prevAltitude = 0.0f;
     float altitudeM = 0.0f;
     float velocity = 0.0f;
     float prevMeasuredAltitude = 0.0f;
+    float prevSmoothedSpeed = 0.0f;
     bool parachuteOpen = false;
     FlightPhases previousPhase = FlightPhases::Idle;
 
@@ -78,16 +82,26 @@ int main() {
         float noise = minNoisePa + (maxNoisePa - minNoisePa) * r;
         float baroPa = barometer.altitudeToPressurePa(altitudeM);
         baroPa += noise;
+        if (i == badReadingStep) {
+            baroPa = badReadingPa;
+        }
         float measuredAltitude = barometer.pressureToAltitudeM(baroPa);
         float measuredSpeed = (measuredAltitude - prevMeasuredAltitude) / dtSec;
         if (i == 0) {
             measuredSpeed = 0.0f;
         }
+        if (measuredAltitude - prevMeasuredAltitude > 5.0f) {
+            float predictedAltitude = prevMeasuredAltitude + velocity * 0.01;
+            std::cout << t <<" | " << "Predicted: " << predictedAltitude << " | " << prevSmoothedSpeed << "\n";
+            continue;
+        }
         prevMeasuredAltitude = measuredAltitude;
+
 
         // 3. Flight phase
         float smoothedSpeed = speedSmoother.update(measuredSpeed);
         FlightPhases phase = FlightP.update(smoothedSpeed, measuredAltitude, dtSec);
+        prevSmoothedSpeed = smoothedSpeed;
 
         // 4. Output
         file << t << "," << altitudeM << "\n";
@@ -95,7 +109,10 @@ int main() {
             std::cout << t << " | " << FlightP.phaseName() << "\n";
             previousPhase = phase;
         }
-        if (i % 100 == 0) {
+        if (phase == FlightPhases::Landed) {
+            break;
+        }
+        if (i % 50 == 0) {
             std::cout << t << " | " << measuredAltitude << " | " << smoothedSpeed << "\n";
         }
     }
