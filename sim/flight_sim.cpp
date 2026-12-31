@@ -14,6 +14,7 @@ constexpr float groundPressurePa = 101325.0f;
 constexpr float landingGroundM = 0.0f;
 constexpr float badReadingStep = 200.0f;
 constexpr float badReadingPa = 90000.0f;
+constexpr float maxAltitudeJumpM = 5.0f;
 
 // Rocket
 constexpr float gravityMps2 = 9.81f;
@@ -41,7 +42,6 @@ int main() {
     Barometer barometer(groundPressurePa);
 
     // Values remembered between steps
-    float prevAltitude = 0.0f;
     float altitudeM = 0.0f;
     float velocity = 0.0f;
     float prevMeasuredAltitude = 0.0f;
@@ -86,17 +86,17 @@ int main() {
             baroPa = badReadingPa;
         }
         float measuredAltitude = barometer.pressureToAltitudeM(baroPa);
+        if (std::abs(measuredAltitude - prevMeasuredAltitude) > maxAltitudeJumpM || std::abs(measuredAltitude - prevMeasuredAltitude) < -maxAltitudeJumpM) {
+            float predictedAltitude = prevMeasuredAltitude + prevSmoothedSpeed * dtSec;
+            measuredAltitude = predictedAltitude;
+            std::cout << t <<" | " << "Predicted: " << predictedAltitude << " | " << prevSmoothedSpeed << "\n";
+        }
         float measuredSpeed = (measuredAltitude - prevMeasuredAltitude) / dtSec;
         if (i == 0) {
             measuredSpeed = 0.0f;
         }
-        if (measuredAltitude - prevMeasuredAltitude > 5.0f) {
-            float predictedAltitude = prevMeasuredAltitude + velocity * 0.01;
-            std::cout << t <<" | " << "Predicted: " << predictedAltitude << " | " << prevSmoothedSpeed << "\n";
-            continue;
-        }
-        prevMeasuredAltitude = measuredAltitude;
 
+        prevMeasuredAltitude = measuredAltitude;
 
         // 3. Flight phase
         float smoothedSpeed = speedSmoother.update(measuredSpeed);
